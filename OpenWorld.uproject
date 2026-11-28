@@ -1,6 +1,6 @@
 {
   "FileVersion": 3,
-  "EngineAssociation": "5.4",
+  "EngineAssociation": "5.3",
   "Category": "Games",
   "Description": "OpenWorld - low-memory third-person action prototype for Intel Macs",
   "Modules": [
