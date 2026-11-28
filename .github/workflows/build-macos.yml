@@ -1,0 +1,53 @@
+name: Build OpenWorld for macOS Intel
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  package-macos-intel:
+    # Must be a self-hosted Intel Mac with an installed UE version supporting macOS 12 and x86_64.
+    runs-on: [self-hosted, macOS, ue5, intel]
+    timeout-minutes: 180
+    env:
+      UE_ROOT: ${{ vars.UNREAL_ENGINE_ROOT }}
+      PROJECT: OpenWorld.uproject
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate engine and Intel runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$(uname -m)" != "x86_64" ]]; then
+            echo "::error::This workflow requires an Intel Mac runner (x86_64)."
+            exit 1
+          fi
+          if [[ -z "${UE_ROOT}" || ! -x "${UE_ROOT}/Engine/Build/BatchFiles/RunUAT.sh" ]]; then
+            echo "::error::Set repository variable UNREAL_ENGINE_ROOT to the Unreal Engine installation."
+            exit 1
+          fi
+          "${UE_ROOT}/Engine/Build/BatchFiles/RunUAT.sh" -Help >/dev/null
+      - name: Build, cook and package for Intel Mac
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${GITHUB_WORKSPACE}/Build/MacIntel"
+          "${UE_ROOT}/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun \
+            -project="${GITHUB_WORKSPACE}/${PROJECT}" \
+            -noP4 -platform=Mac -architecture=x86_64 -clientconfig=Shipping \
+            -build -cook -stage -pak -archive \
+            -archivedirectory="${GITHUB_WORKSPACE}/Build/MacIntel" \
+            -utf8output
+      - name: Upload Intel Mac package
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenWorld-macOS-Intel-${{ github.sha }}
+          path: Build/MacIntel/**
+          if-no-files-found: error
+          retention-days: 14
