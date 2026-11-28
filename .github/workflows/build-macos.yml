@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   package-macos-intel:
-    # Must be a self-hosted Intel Mac with an installed UE version supporting macOS 12 and x86_64.
+    # Self-hosted Intel Mac with UE 5.3 and Mac x86_64 target support.
     runs-on: [self-hosted, macOS, ue5, intel]
     timeout-minutes: 180
     env:
@@ -29,7 +29,7 @@ jobs:
             exit 1
           fi
           if [[ -z "${UE_ROOT}" || ! -x "${UE_ROOT}/Engine/Build/BatchFiles/RunUAT.sh" ]]; then
-            echo "::error::Set repository variable UNREAL_ENGINE_ROOT to the Unreal Engine installation."
+            echo "::error::Set repository variable UNREAL_ENGINE_ROOT to the Unreal Engine 5.3 installation."
             exit 1
           fi
           "${UE_ROOT}/Engine/Build/BatchFiles/RunUAT.sh" -Help >/dev/null
